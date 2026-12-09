@@ -1,5 +1,7 @@
 # Jitsi Video Hosting Platform - On-Demand, True Scale-to-Zero on AWS
 
+Contributor rules and the command list: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 **Self-hosted video conferencing with revolutionary cost control.** Deploy Jitsi Meet on AWS with **ECS Express Mode + UDP extension**, reducing idle costs to just **$0.24/month** (67% better than our $0.73 target).
 
 This is a **production-ready**, **domain-agnostic** platform that **extends ECS Express Mode** with on-demand NLB lifecycle management for WebRTC media traffic. Perfect for communities, organizations, and teams who want full control over their video infrastructure without paying for idle resources.
@@ -20,14 +22,16 @@ This is a **production-ready**, **domain-agnostic** platform that **extends ECS 
 **Key Principle:** This architecture **extends** ECS Express Mode with UDP support - it does **NOT** replace Express Mode benefits.
 
 ✅ **All ECS Express Mode benefits retained:**
+
 - Automatic cluster management
-- Automatic Fargate capacity management  
+- Automatic Fargate capacity management
 - Automatic Service Connect for HTTP traffic
 - Automatic autoscaling policies
 - Automatic deployment wiring
 - Automatic logging and metrics setup
 
 ✅ **UDP extension added:**
+
 - On-demand Network Load Balancer for WebRTC media (UDP port 10000)
 - Conditional creation/destruction via operational scripts
 - Cost-optimized lifecycle management
@@ -36,6 +40,7 @@ This is a **production-ready**, **domain-agnostic** platform that **extends ECS 
 ## Quick Start - 5 Step Setup
 
 ### Prerequisites
+
 - AWS accounts with IAM Identity Center configured
 - Domain name (registered and managed in Route 53)
 - AWS CLI installed: `brew install awscli terraform`
@@ -44,6 +49,7 @@ This is a **production-ready**, **domain-agnostic** platform that **extends ECS 
 ### Setup Flow
 
 1. **📋 Clone Repositories**
+
    ```bash
    git clone https://github.com/BryanChasko/jitsi-video-hosting.git
    cd jitsi-video-hosting
@@ -86,6 +92,7 @@ Private Repo (your-jitsi-ops)
 ```
 
 **Key Benefits**:
+
 - ✅ Fork public repo without exposing your domain
 - ✅ Keep AWS credentials/profiles private
 - ✅ Share code publicly while protecting operations
@@ -95,15 +102,15 @@ See [CONFIG_GUIDE.md](CONFIG_GUIDE.md) for setup details.
 
 ## Project Status
 
-| Component | Status | Notes |
-|-----------|--------|-------|
-| **Infrastructure** | ✅ Production | ECS Express + On-Demand NLB, VPC, S3, SSM Parameters |
-| **Video Calling** | ✅ Operational | UDP/10000 primary + TCP/4443 fallback |
-| **Scale-to-Zero** | ✅ True Idle | $0.24/month when powered down (97% reduction) |
-| **Configuration** | ✅ Domain-Agnostic | No hardcoded domains, uses JitsiConfig module |
-| **Documentation** | ✅ Comprehensive | Specs, deployment, testing, operations, blogs |
-| **SSL/TLS** | ✅ Configured | Valid certificates via AWS Certificate Manager |
-| **AI Development** | ✅ Spec-Driven | Kiro CLI implementation (14 tasks in 5min 8s) |
+| Component          | Status             | Notes                                                |
+| ------------------ | ------------------ | ---------------------------------------------------- |
+| **Infrastructure** | ✅ Production      | ECS Express + On-Demand NLB, VPC, S3, SSM Parameters |
+| **Video Calling**  | ✅ Operational     | UDP/10000 primary + TCP/4443 fallback                |
+| **Scale-to-Zero**  | ✅ True Idle       | $0.24/month when powered down (97% reduction)        |
+| **Configuration**  | ✅ Domain-Agnostic | No hardcoded domains, uses JitsiConfig module        |
+| **Documentation**  | ✅ Comprehensive   | Specs, deployment, testing, operations, blogs        |
+| **SSL/TLS**        | ✅ Configured      | Valid certificates via AWS Certificate Manager       |
+| **AI Development** | ✅ Spec-Driven     | Kiro CLI implementation (14 tasks in 5min 8s)        |
 
 ## Current Architecture Overview
 
@@ -207,21 +214,25 @@ graph TB
 ### Why This Architecture Works
 
 **🔄 Two-Plane Design:**
+
 - **Control Plane**: Service Connect handles HTTP, WebSocket, XMPP signaling
 - **Media Plane**: NLB handles UDP WebRTC media traffic (ALB cannot do UDP)
 
 **⚡ Express Mode Benefits Preserved:**
+
 - Simplified service configuration (~55% fewer Terraform lines)
 - Auto-managed cluster and capacity providers
 - Built-in autoscaling and health checks
 - Integrated logging and monitoring
 
 **💰 Cost Optimization:**
+
 - NLB created only when needed (conferences active)
 - NLB destroyed when idle (scale-to-zero)
 - Express Mode efficiency + UDP capability
-    JVBX --> CWX
-```
+  JVBX --> CWX
+
+````
 
 - Built-in: Auto-provisioned NLB, listeners, target groups
 - Simpler: Condensed task/service config with sane defaults
@@ -258,7 +269,7 @@ resource "aws_ecs_service" "jitsi" {
     desired_count   = 0
     # Express Mode: service annotations/parameters drive NLB setup automatically
 }
-```
+````
 
 ECS Express config collapses multiple LB resources into service-level configuration while preserving our scale-to-zero and health behavior.
 
@@ -273,12 +284,14 @@ pie title "True Zero-Cost Architecture"
 ### Cost Breakdown
 
 **Powered Down (True Zero-Cost):**
+
 - S3 Storage: $0.02/month
 - AWS Secrets Manager: $0.40/month
 - Route 53 Hosted Zone: $0.50/month
 - **Total: $0.92/month**
 
 **Powered Up (Full Infrastructure):**
+
 - Network Load Balancer: $16.20/month
 - VPC & Networking: $2.17/month
 - CloudWatch Logs: $1.00/month
@@ -290,12 +303,12 @@ pie title "True Zero-Cost Architecture"
 
 ### Usage Scenarios
 
-| Scenario | Infrastructure | Hours/Month | Variable | Total | Savings |
-|----------|---------------|------------|----------|-------|---------|
-| **Powered Down** | Destroyed | 0 | $0.00 | **$0.92** | **97%** |
-| **Light Use** | Active | 10 | $1.98 | **$23.27** | 29% |
-| **Regular Use** | Active | 60 | $11.88 | **$33.17** | -6% |
-| **Heavy Use** | Active | 120 | $23.76 | **$45.05** | -44% |
+| Scenario         | Infrastructure | Hours/Month | Variable | Total      | Savings |
+| ---------------- | -------------- | ----------- | -------- | ---------- | ------- |
+| **Powered Down** | Destroyed      | 0           | $0.00    | **$0.92**  | **97%** |
+| **Light Use**    | Active         | 10          | $1.98    | **$23.27** | 29%     |
+| **Regular Use**  | Active         | 60          | $11.88   | **$33.17** | -6%     |
+| **Heavy Use**    | Active         | 120         | $23.76   | **$45.05** | -44%    |
 
 **Key Innovation:** True zero-cost when not in use - only pay for persistent data storage
 
@@ -308,41 +321,48 @@ pie title "True Zero-Cost Architecture"
 ## Features
 
 ### ⚡ ECS Express Mode + UDP Extension
+
 - **Express Mode Benefits**: Automatic cluster, capacity, scaling, logging, Service Connect
 - **UDP Extension**: On-demand NLB for WebRTC media traffic (ALB cannot handle UDP)
 - **Additive Architecture**: NLB extends Express Mode, doesn't replace it
 - **Cost Optimized**: NLB lifecycle managed by operational scripts
 
 ### ✅ Self-Hosted
+
 - **Full Control**: Your data, your infrastructure, your domain
 - **No Third-Party Dependencies**: All video traffic stays within your AWS account
 - **100% Open Source**: Built on Jitsi Meet - no proprietary code
 
 ### 💰 Cost Optimized
+
 - **Scale-to-Zero**: Automatic power down when idle
 - **Predictable Costs**: Fixed costs visible, variable costs per-hour
 - **Smart Scheduling**: Scale up before events, down after
 - **Express Mode Efficiency**: ~55% fewer Terraform lines vs standard ECS
 
 ### 🔒 Secure
+
 - **End-to-End**: Industry-standard Jitsi encryption
 - **AWS Secrets Manager**: Secure credential storage
 - **TLS/SSL**: HTTPS by default, valid certificates
 - **IAM SSO**: Identity Center integration, no long-lived keys
 
 ### 🌍 Domain-Agnostic
+
 - **Your Domain**: Deploy to any domain you own
 - **No Hardcoding**: Public repo doesn't expose your domain
 - **Configuration Management**: Private `config.json` for secrets
 - **Multi-Deployment Ready**: Deploy multiple instances to different domains
 
 ### 📊 Observable
+
 - **CloudWatch Logs**: All container logs automatically collected
 - **CloudWatch Metrics**: CPU, memory, network monitoring
 - **Health Checks**: Automatic target group health verification
 - **Status Reporting**: Perl scripts provide detailed status
 
 ### 🚀 Operational Tooling
+
 - **Perl Scripts**: Type-safe, reusable operational automation
 - **JitsiConfig Module**: Object-oriented configuration management
 - **10-Phase Testing**: Automated end-to-end testing
@@ -420,16 +440,16 @@ graph LR
         PRIVATE["🔐 Private config.json<br/>../jitsi-video-hosting-ops/"]
         DEFAULTS["📝 Code Defaults<br/>lib/JitsiConfig.pm"]
     end
-    
+
     subgraph "JitsiConfig Module"
         CONFIG["🔄 Configuration Loading<br/>Merges all sources<br/>Validates required fields"]
     end
-    
+
     subgraph "Used By"
         SCRIPTS["📜 Perl Scripts<br/>status.pl<br/>scale-up.pl<br/>test-platform.pl"]
         TF["🏗️ Terraform<br/>main.tf<br/>variables.tf"]
     end
-    
+
     ENV -->|highest| CONFIG
     PRIVATE -->|medium| CONFIG
     DEFAULTS -->|lowest| CONFIG
@@ -438,6 +458,7 @@ graph LR
 ```
 
 **Why This Matters:**
+
 - ✅ Fork this repo and deploy to YOUR domain
 - ✅ Your secrets never appear in git history
 - ✅ Same code works for everyone
@@ -448,32 +469,34 @@ graph LR
 ### Monthly Cost Breakdown
 
 **Fixed Costs (Always Running):**
+
 - Network Load Balancer: $16.20/month
 - S3 Storage: $0.02/month
 - AWS Secrets Manager: $0.40/month
 - **Fixed Total: $16.62/month**
 
 **Variable Costs (When Running):**
+
 - ECS Fargate (4 vCPU, 8GB): $0.198/hour
 
 ### Usage Scenarios
 
-| Usage Pattern | Monthly Hours | Variable Cost | Total Cost |
-|---------------|---------------|---------------|-----------|
-| **Scaled Down** | 0 hours | $0.00 | **$16.62** |
-| **Light Use** | 10 hours | $1.98 | **$18.60** |
-| **Regular Use** | 60 hours (2hrs daily) | $12.01 | **$28.63** |
-| **Heavy Use** | 120 hours (4hrs daily) | $23.76 | **$40.38** |
-| **Always On** | 744 hours | $147.31 | **$163.93** |
+| Usage Pattern   | Monthly Hours          | Variable Cost | Total Cost  |
+| --------------- | ---------------------- | ------------- | ----------- |
+| **Scaled Down** | 0 hours                | $0.00         | **$16.62**  |
+| **Light Use**   | 10 hours               | $1.98         | **$18.60**  |
+| **Regular Use** | 60 hours (2hrs daily)  | $12.01        | **$28.63**  |
+| **Heavy Use**   | 120 hours (4hrs daily) | $23.76        | **$40.38**  |
+| **Always On**   | 744 hours              | $147.31       | **$163.93** |
 
 ### Cost Comparison
 
-| Service | Monthly Cost | Users | Notes |
-|---------|--------------|-------|---------|
-| **This Platform** | $28.63 | Unlimited | 2hrs daily usage |
-| Zoom Pro | $12.49 | 1 host | 40min limit |
-| Google Meet | $6.00 | Per user | Enterprise required |
-| Microsoft Teams | $4.00 | Per user | Business plan |
+| Service           | Monthly Cost | Users     | Notes               |
+| ----------------- | ------------ | --------- | ------------------- |
+| **This Platform** | $28.63       | Unlimited | 2hrs daily usage    |
+| Zoom Pro          | $12.49       | 1 host    | 40min limit         |
+| Google Meet       | $6.00        | Per user  | Enterprise required |
+| Microsoft Teams   | $4.00        | Per user  | Business plan       |
 
 **Key Advantage**: Scale-to-zero architecture saves 58% vs always-on deployment
 
@@ -491,6 +514,7 @@ cd scripts/
 ```
 
 This will:
+
 1. ✅ Scale ECS service from 0 to 1
 2. ✅ Verify service health and stability
 3. ✅ Test HTTPS access and SSL certificate
@@ -508,6 +532,7 @@ This will:
 ### Troubleshooting
 
 If you encounter "You have been disconnected":
+
 1. Ensure WebSocket configuration is enabled (already fixed in current deployment)
 2. Check JVB logs: `aws logs get-log-events --log-group-name /ecs/jitsi-video-platform`
 3. Verify target group health in AWS Console
@@ -529,13 +554,14 @@ graph LR
     LIVE -->|Yes| DONE["🎉 Live!<br/>Ready for Users"]
     LIVE -->|No| DEBUG["🔧 Debug<br/>TESTING.md"]
     DEBUG -->|Fix| TF
-    
+
     style DONE fill:#90EE90
     style START fill:#87CEEB
     style LIVE fill:#FFD700
 ```
 
 Each step has detailed documentation:
+
 1. **docs/deployment/DEPLOYMENT_GUIDE.md** - Complete walkthrough
 2. **docs/deployment/IAM_IDENTITY_CENTER_SETUP.md** - AWS account setup
 3. **docs/deployment/DOMAIN_SETUP.md** - DNS and SSL
@@ -590,13 +616,13 @@ prosody runs in JWT mode (`AUTH_TYPE=jwt`). clients must present a signed JWT to
 
 ### JWT claims
 
-| claim | value |
-|---|---|
-| `iss` | `${var.jwt_accepted_issuers}` — e.g. `clouddelnorte-auth` |
-| `aud` | `${var.jwt_accepted_audiences}` — e.g. `jitsi` |
-| `sub` | your domain (matched against `JWT_APP_ID`) |
-| `room` | specific room name, or `*` for all rooms |
-| `exp` | short-lived; recommend 3600s max |
+| claim  | value                                                     |
+| ------ | --------------------------------------------------------- |
+| `iss`  | `${var.jwt_accepted_issuers}` — e.g. `clouddelnorte-auth` |
+| `aud`  | `${var.jwt_accepted_audiences}` — e.g. `jitsi`            |
+| `sub`  | your domain (matched against `JWT_APP_ID`)                |
+| `room` | specific room name, or `*` for all rooms                  |
+| `exp`  | short-lived; recommend 3600s max                          |
 
 ### where the secret lives
 
@@ -623,12 +649,14 @@ power-down.pl    # terraform destroy — tears down compute; S3/Secrets/Route53 
 `power-down.pl` is the intended scale-to-zero path — it brings the account to $0.92/mo. `scale-up.pl` fully restores from that state
 
 if orphan VPCs accumulate from prior partial teardowns:
+
 ```
 scripts/cleanup-orphan-vpcs.pl --dry-run   # preview
 scripts/cleanup-orphan-vpcs.pl             # delete; auto-runs refresh-tfstate.pl after
 ```
 
 to sync tfstate with AWS reality after any out-of-band change:
+
 ```
 scripts/refresh-tfstate.pl   # terraform apply -refresh-only; no resource mutations
 ```
@@ -675,17 +703,18 @@ scripts/fully-destroy.pl
 
 ## Related Repositories
 
-| repo | role |
-|---|---|
-| `chasko-labs/jitsi-video-hosting` (this repo) | public IaC, Perl scripts, `lib/JitsiConfig.pm` |
-| `BryanChasko/jitsi-video-hosting-ops` | private ops repo — `config.json`, tfstate, terraform.tfvars |
-| `chasko-labs/cloud-del-norte-meet` | JWT issuer — token-exchange Lambda that signs JWTs for this Jitsi deployment |
+| repo                                          | role                                                                         |
+| --------------------------------------------- | ---------------------------------------------------------------------------- |
+| `chasko-labs/jitsi-video-hosting` (this repo) | public IaC, Perl scripts, `lib/JitsiConfig.pm`                               |
+| `BryanChasko/jitsi-video-hosting-ops`         | private ops repo — `config.json`, tfstate, terraform.tfvars                  |
+| `chasko-labs/cloud-del-norte-meet`            | JWT issuer — token-exchange Lambda that signs JWTs for this Jitsi deployment |
 
 `lib/JitsiConfig.pm` is the bridge between the two repos. any change to the config schema in `JitsiConfig.pm` requires parallel commits in both repos
 
 ## Contributing
 
 This is a reusable reference implementation. If you:
+
 - Find issues or bugs, [open an issue](https://github.com/BryanChasko/jitsi-video-hosting/issues)
 - Have improvements, [submit a PR](https://github.com/BryanChasko/jitsi-video-hosting/pulls)
 - Want to deploy it yourself, start with [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)
@@ -702,12 +731,12 @@ The infrastructure code (Terraform, Perl scripts) is provided as-is for referenc
 
 The chosen hosting platform must satisfy the following technical requirements necessary for a fully functional, secure Jitsi Meet deployment:
 
-| Component | Required Ports | Protocol | Requirement |
-| :--- | :--- | :--- | :--- |
-| **Web Interface** | 443 | TCP | Mandatory for secure browser access (HTTPS). |
-| **Media (JVB)** | 10000 | UDP | **Critical.** Must be open to the internet for direct media transmission. |
-| **Internal Communication** | N/A | Localhost | Internal components must be able to communicate via the host network interface (localhost). |
-| **TLS/Encryption** | 443 | TLS | A valid, public SSL/TLS certificate for the domain is required. |
+| Component                  | Required Ports | Protocol  | Requirement                                                                                 |
+| :------------------------- | :------------- | :-------- | :------------------------------------------------------------------------------------------ |
+| **Web Interface**          | 443            | TCP       | Mandatory for secure browser access (HTTPS).                                                |
+| **Media (JVB)**            | 10000          | UDP       | **Critical.** Must be open to the internet for direct media transmission.                   |
+| **Internal Communication** | N/A            | Localhost | Internal components must be able to communicate via the host network interface (localhost). |
+| **TLS/Encryption**         | 443            | TLS       | A valid, public SSL/TLS certificate for the domain is required.                             |
 
 ## Architectural & Operational Goals (The "How")
 
@@ -715,15 +744,15 @@ Any deployed solution must meet the following operational and cost management ob
 
 ### Cost Control & Scale-to-Zero
 
-* **Goal:** Scale to zero operational cost when the platform is not in use.
-* **Requirement:** The core application compute must be able to scale down to **zero running instances** and back up rapidly to align with scheduled events.
-* **Control:** A **deterministic control plane** must be implemented to manage the scale-up (`start`) and scale-down (`stop`) actions.
+- **Goal:** Scale to zero operational cost when the platform is not in use.
+- **Requirement:** The core application compute must be able to scale down to **zero running instances** and back up rapidly to align with scheduled events.
+- **Control:** A **deterministic control plane** must be implemented to manage the scale-up (`start`) and scale-down (`stop`) actions.
 
 ### Security & Management
 
-* **Developer Access:** Access must be managed using an **Identity Center / SSO** flow, eliminating long-lived access keys.
-* **Secrets:** All application secrets must be stored in a dedicated, secure secrets manager (e.g., AWS Secrets Manager).
-* **Target Region:** All core infrastructure must be deployed in the **US West (Oregon) - `us-west-2`** region.
+- **Developer Access:** Access must be managed using an **Identity Center / SSO** flow, eliminating long-lived access keys.
+- **Secrets:** All application secrets must be stored in a dedicated, secure secrets manager (e.g., AWS Secrets Manager).
+- **Target Region:** All core infrastructure must be deployed in the **US West (Oregon) - `us-west-2`** region.
 
 ---
 
@@ -731,12 +760,12 @@ Any deployed solution must meet the following operational and cost management ob
 
 Use these guidelines to ensure the generated code is accurate and aligns with all project requirements, keeping the entire file structure in mind.
 
-| Infrastructure Goal | Required Context | IaC/GitOps Action |
-| :--- | :--- | :--- |
-| **Networking** | Entire project files (VPC, Subnet, Security Groups) | Define the necessary Terraform files for the VPC and two public subnets as described in the requirements. |
-| **Jitsi Ports** | Project requirements for Jitsi ports (443 TCP, 10000 UDP) | Implement the Network Load Balancer (NLB) resource with the correct listeners and target groups for Jitsi traffic. |
-| **Cost Control** | ECS Fargate Service parameters | Write the base ECS Fargate service Terraform, ensuring the initial `desired_count` is set to **`0`** to support the scale-to-zero requirement. |
-| **Security** | IAM Policy and Task Definition files | Review the generated IAM Policy for the ECS Task Role against the principle of least privilege, using the established requirements. |
+| Infrastructure Goal | Required Context                                          | IaC/GitOps Action                                                                                                                              |
+| :------------------ | :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Networking**      | Entire project files (VPC, Subnet, Security Groups)       | Define the necessary Terraform files for the VPC and two public subnets as described in the requirements.                                      |
+| **Jitsi Ports**     | Project requirements for Jitsi ports (443 TCP, 10000 UDP) | Implement the Network Load Balancer (NLB) resource with the correct listeners and target groups for Jitsi traffic.                             |
+| **Cost Control**    | ECS Fargate Service parameters                            | Write the base ECS Fargate service Terraform, ensuring the initial `desired_count` is set to **`0`** to support the scale-to-zero requirement. |
+| **Security**        | IAM Policy and Task Definition files                      | Review the generated IAM Policy for the ECS Task Role against the principle of least privilege, using the established requirements.            |
 
 ---
 
@@ -757,4 +786,3 @@ Use these guidelines to ensure the generated code is accurate and aligns with al
 📋 **[docs/reference/CHANGELOG.md](docs/reference/CHANGELOG.md)** - Detailed changelog of all project changes and decisions
 
 ---
-
