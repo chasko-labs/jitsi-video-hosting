@@ -77,7 +77,7 @@ the same in every repo, for people and agents:
 
 ## commands for this repo
 
-- deploy script (run only when the task says deploy): `scripts/deploy-shared-meeting-lock.sh` (scripts/deploy-shared-meeting-lock.sh)
+- script that may change a live system (run it only when the task asks for that change): `scripts/deploy-shared-meeting-lock.sh` (scripts/deploy-shared-meeting-lock.sh)
 - documented in the README, run it when the task needs it: `git clone https://github.com/BryanChasko/jitsi-video-hosting.git` (README.md:54)
 - the README and other docs in this repo may name more commands than this list. read the section that matches the task before running one
 - where this repo's README, AGENTS.md or other docs set a stricter rule (a human approval before merge, a release step, a protected file), that rule wins over this file
